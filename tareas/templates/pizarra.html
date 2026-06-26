@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizarra de Tareas</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="pizarra-body">
+    <div class="container-fluid pizarra-container">
+        <header class="pizarra-header">
+            <h1>📝 Tareas Que se Deben Hacer Si o Si</h1>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalTarea">
+                + Nueva Tarea
+            </button>
+        </header>
+
+        <!-- Modal para crear/editar tarea -->
+        <div class="modal fade" id="modalTarea" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Nueva Tarea</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form id="formTarea" method="POST" action="{% url 'crear_tarea' %}">
+                        {% csrf_token %}
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                {{ form.titulo }}
+                                {% if form.titulo.errors %}
+                                    <div class="text-danger">{{ form.titulo.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="mb-3">
+                                {{ form.descripcion }}
+                                {% if form.descripcion.errors %}
+                                    <div class="text-danger">{{ form.descripcion.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Color de la nota:</label>
+                                {{ form.color }}
+                                {% if form.color.errors %}
+                                    <div class="text-danger">{{ form.color.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary">Guardar Tarea</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grid de tareas -->
+        <div class="tareas-grid">
+            {% for tarea in tareas %}
+                <div class="tarea-nota tarea-{{ tarea.color }}">
+                    <div class="tarea-header">
+                        <h5 class="tarea-titulo">{{ tarea.titulo }}</h5>
+                        <div class="tarea-acciones">
+                            <a href="{% url 'editar_tarea' tarea.id %}" class="btn-accion edit" title="Editar">✎</a>
+                            <form method="POST" action="{% url 'eliminar_tarea' tarea.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-accion delete" title="Eliminar" onclick="return confirm('¿Estás seguro?')">✕</button>
+                            </form>
+                        </div>
+                    </div>
+                    <p class="tarea-descripcion">{{ tarea.descripcion }}</p>
+                    <div class="tarea-footer">
+                        <small class="tarea-fecha">{{ tarea.fecha_creacion|date:"d/m/Y H:i" }}</small>
+                        <form method="POST" action="{% url 'toggle_tarea' tarea.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-toggle {% if tarea.completada %}completed{% endif %}" title="Marcar completada">
+                                ✓
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="sin-tareas">
+                    <p>📭 No hay tareas aún. ¡Crea una nueva!</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Permite rotar las notas ligeramente
+        document.querySelectorAll('.tarea-nota').forEach(nota => {
+            const rotation = (Math.random() - 0.5) * 6; // Entre -3 y 3 grados
+            nota.style.transform = `rotate(${rotation}deg)`;
+        });
+    </script>
+</body>
+</html>
