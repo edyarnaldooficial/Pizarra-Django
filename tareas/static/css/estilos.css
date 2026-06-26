@@ -61,6 +61,56 @@ body.pizarra-body {
     box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
 }
 
+/* Secciones de tareas */
+.seccion-tareas {
+    margin-bottom: 36px;
+}
+
+.seccion-tareas-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 20px 16px;
+    color: white;
+}
+
+.seccion-tareas-header h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.contador-tareas {
+    min-width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    color: white;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    padding: 0 12px;
+}
+
+.seccion-completadas .tarea-nota {
+    opacity: 0.82;
+    filter: saturate(0.88);
+}
+
+.tarea-completada {
+    border: 2px solid rgba(255, 255, 255, 0.35);
+}
+
+.tareas-completadas-grid .tarea-nota {
+    min-height: 220px;
+}
+
+.sin-tareas-completadas {
+    background: rgba(255, 255, 255, 0.08);
+}
+
 /* Grid de tareas */
 .tareas-grid {
     display: grid;
@@ -294,6 +344,14 @@ body.pizarra-body {
     .tarea-nota {
         padding: 15px;
         min-height: 200px;
+    }
+
+    .seccion-tareas-header {
+        margin: 0 10px 14px;
+    }
+
+    .seccion-tareas-header h2 {
+        font-size: 1.1rem;
     }
 }
 

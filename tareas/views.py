@@ -3,10 +3,15 @@ from django.http import JsonResponse
 from .models import Tarea
 from .forms import TareaForm
 
+def _contexto_pizarra():
+    return {
+        'tareas_pendientes': Tarea.objects.filter(completada=False),
+        'tareas_completadas': Tarea.objects.filter(completada=True),
+        'form': TareaForm(),
+    }
+
 def pizarra(request):
-    tareas = Tarea.objects.all()
-    form = TareaForm()
-    return render(request, 'pizarra.html', {'tareas': tareas, 'form': form})
+    return render(request, 'pizarra.html', _contexto_pizarra())
 
 def crear_tarea(request):
     if request.method == 'POST':
@@ -22,12 +27,15 @@ def crear_tarea(request):
                     'completada': tarea.completada
                 })
             return redirect('pizarra')
-    else:
-        form = TareaForm()
-    return render(request, 'pizarra.html', {'form': form, 'tareas': Tarea.objects.all()})
+    contexto = _contexto_pizarra()
+    contexto['form'] = form if request.method == 'POST' else contexto['form']
+    return render(request, 'pizarra.html', contexto)
 
 def editar_tarea(request, pk):
     tarea = get_object_or_404(Tarea, pk=pk)
+    if tarea.completada:
+        return redirect('pizarra')
+
     if request.method == 'POST':
         form = TareaForm(request.POST, instance=tarea)
         if form.is_valid():
